@@ -1,0 +1,19 @@
+name: FasterMinecarts
+version: '${project.version}'
+main: dev.fasterminecarts.FasterMinecartsPlugin
+api-version: '1.20'
+description: Smooth, configurable high-speed minecarts with slope and curve handling.
+authors: [FasterMinecarts]
+website: https://github.com/your-name/FasterMinecarts
+
+commands:
+  fasterminecarts:
+    description: Manage the FasterMinecarts plugin.
+    usage: /<command> <help|info|reload|set|block>
+    aliases: [fmc]
+    permission: fasterminecarts.admin
+
+permissions:
+  fasterminecarts.admin:
+    description: Allows reloading and editing the FasterMinecarts configuration.
+    default: op

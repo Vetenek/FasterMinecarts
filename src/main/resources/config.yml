@@ -1,0 +1,182 @@
+# ---------------------------------------------------------------------------
+# FasterMinecarts configuration
+#
+# Speeds are in blocks per second (b/s) of actual travel. Vanilla minecarts
+# top out at 8 b/s. Minecraft itself limits cart velocity to 2 blocks per tick,
+# so the hard ceiling is 40 b/s for empty carts and 30 b/s for carts that carry
+# a passenger (ridden carts only move 75% of their velocity each tick).
+#
+# Edit this file and run /fmc reload, or change values in game with
+# /fmc set <path> <value>.
+# ---------------------------------------------------------------------------
+
+general:
+  # World names where the plugin is active. Leave empty to enable every world.
+  enabled-worlds: []
+  # When true, only minecarts that currently carry a passenger are modified.
+  # Everything else behaves exactly like vanilla.
+  passenger-only: false
+  # Vanilla slows empty minecarts down on every tick. Keep this false so empty
+  # carts hold their speed, set it to true for the vanilla behaviour.
+  slow-when-empty: false
+
+speed:
+  # Maximum travel speed per minecart type.
+  max-blocks-per-second:
+    empty: 36.0
+    player: 28.0
+    mob: 28.0
+    chest: 32.0
+    hopper: 32.0
+    furnace: 16.0
+    tnt: 24.0
+    spawner: 16.0
+    command: 16.0
+  # Hard limit that no setting or block modifier can exceed.
+  absolute-max-blocks-per-second: 40.0
+  # Extra acceleration added on top of the vanilla boost while a cart rolls
+  # over a powered rail (blocks per second, per second).
+  powered-rail-extra-acceleration: 20.0
+  # Carts slower than this are left alone.
+  moving-threshold-blocks-per-second: 1.0
+
+physics:
+  # Removes sideways drift on straight and sloped rails so fast carts stay on the line.
+  align-velocity-to-rail: true
+  # Vanilla velocity multipliers while a cart is in the air (0.95) or on the
+  # ground without a rail (0.5). They are ignored while rail hugging rescues a cart.
+  flying-velocity-multiplier: 0.95
+  derailed-velocity-multiplier: 0.5
+  rail-hugging:
+    # Pulls a cart back onto a rail that is directly above or just below it
+    # when fast slope transitions would otherwise launch it into the air.
+    enabled: true
+    # How many blocks below the cart a rail may be and still be picked up.
+    search-depth: 2
+    # Give up after this many ticks without a rail so real derailments still work.
+    max-airborne-ticks: 6
+    # Largest vertical correction applied in a single tick (blocks).
+    max-snap-per-tick: 1.0
+  downhill:
+    # Downward pull while rolling down a slope, in blocks per tick for every
+    # block per tick of speed. Set to 0 to disable.
+    attraction: 0.15
+    # Upper limit of that downward pull (blocks per tick).
+    max-downward-velocity: 0.6
+
+braking:
+  # How hard carts brake when they need to slow down (blocks per second, per second).
+  deceleration-blocks-per-second-squared: 60.0
+  # Values below 1.0 start braking earlier than strictly necessary.
+  safety-factor: 0.75
+
+slopes:
+  # Speed cap while on an ascending or descending rail.
+  enabled: true
+  max-blocks-per-second: 26.0
+
+curves:
+  # Speed cap on curved rails (NORTH_EAST, NORTH_WEST, SOUTH_EAST, SOUTH_WEST).
+  enabled: true
+  max-blocks-per-second: 14.0
+
+lookahead:
+  # Scan the track ahead and brake smoothly before slopes and curves.
+  enabled: true
+  # How many rail blocks ahead to inspect.
+  max-blocks: 24
+
+block-modifiers:
+  # Blocks placed directly under a rail change how fast a cart may travel.
+  # Above 1.0 raises the speed limit and accelerates the cart, below 1.0
+  # brakes the cart down to that fraction of its normal limit.
+  enabled: true
+  # How many blocks below the rail are searched for a modifier block.
+  search-depth: 1
+  # Acceleration on boost blocks (blocks per second, per second).
+  acceleration-blocks-per-second-squared: 40.0
+  # Manage with /fmc block add|remove <material> [multiplier]
+  materials:
+    GOLD_BLOCK: 1.5
+    COPPER_BLOCK: 1.25
+    EMERALD_BLOCK: 1.75
+    SOUL_SAND: 0.5
+    SOUL_SOIL: 0.5
+    HONEY_BLOCK: 0.3
+
+effects:
+  boost:
+    enabled: true
+    # Vanilla sound key, leave empty for no sound.
+    sound: "block.beacon.power_select"
+    volume: 0.6
+    pitch: 1.6
+    # Particle name from the Bukkit Particle enum, leave empty for none.
+    particle: "ELECTRIC_SPARK"
+    particle-count: 12
+  brake:
+    enabled: true
+    sound: "block.anvil.step"
+    volume: 0.4
+    pitch: 0.8
+    particle: "CLOUD"
+    particle-count: 6
+  speed-trail:
+    enabled: true
+    min-blocks-per-second: 20.0
+    particle: "CRIT"
+    particle-count: 1
+    interval-ticks: 2
+
+messages:
+  # AUTO uses MiniMessage when the server provides it (Paper, Purpur) and
+  # legacy & colour codes otherwise. Legacy codes also work inside MiniMessage mode.
+  # Options: AUTO, MINIMESSAGE, LEGACY
+  format: AUTO
+  prefix: "&8[&6FasterMinecarts&8] &r"
+  no-permission: "&cYou do not have permission to do that."
+  unknown-subcommand: "&cUnknown subcommand. Use &f/fmc help&c."
+  reloaded: "&aConfiguration reloaded."
+  set-usage: "&cUsage: &f/fmc set <path> <value>"
+  set-success: "&aSet &f{path} &ato &f{value}&a."
+  set-unknown-path: "&cUnknown setting &f{path}&c. Press TAB to list all settings."
+  set-invalid-value: "&cInvalid value &f{value} &cfor &f{path}&c. Expected {expected}."
+  expected-boolean: "true or false"
+  expected-integer: "a whole number of 0 or more"
+  expected-number: "a number of 0 or more"
+  expected-list: "a comma separated list, or all"
+  expected-text: "text"
+  block-usage: "&cUsage: &f/fmc block add <material> <multiplier>&c, &f/fmc block remove <material>&c, &f/fmc block list"
+  block-added: "&aRail base block &f{material} &anow uses a speed multiplier of &f{multiplier}&a."
+  block-removed: "&aRemoved &f{material} &afrom the rail base blocks."
+  block-not-found: "&c{material} is not a configured rail base block."
+  block-invalid-material: "&c{material} is not a valid block."
+  block-invalid-multiplier: "&c{multiplier} is not a valid multiplier. Use a number of 0 or more."
+  block-list-header: "&6Rail base blocks:"
+  block-list-entry: "&7- &f{material}&7: &e{multiplier}x"
+  block-list-empty: "&7No rail base blocks are configured."
+  help-header: "&6FasterMinecarts commands:"
+  help-help: "&e/fmc help &7- show this list"
+  help-info: "&e/fmc info &7- show the active settings"
+  help-reload: "&e/fmc reload &7- reload config.yml"
+  help-set: "&e/fmc set <path> <value> &7- change a setting and save it"
+  help-block: "&e/fmc block add|remove|list &7- manage rail base blocks"
+  info-header: "&6FasterMinecarts settings:"
+  info-line: "&7{label}: &f{value}"
+  info-speed-line: "&7  {category}: &f{value}"
+  info-block-line: "&7  {material}: &f{multiplier}x"
+  state-on: "&aon"
+  state-off: "&coff"
+  value-all: "all"
+  label-enabled-worlds: "Enabled worlds"
+  label-passenger-only: "Passenger only mode"
+  label-slow-when-empty: "Slow when empty"
+  label-speed-limits: "Speed limits"
+  label-absolute-max: "Absolute maximum"
+  label-powered-rail-acceleration: "Powered rail extra acceleration"
+  label-slopes: "Slope cap"
+  label-curves: "Curve cap"
+  label-braking: "Braking"
+  label-lookahead: "Look-ahead"
+  label-rail-hugging: "Rail hugging"
+  label-block-modifiers: "Block modifiers"
